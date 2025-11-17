@@ -13,16 +13,33 @@ import adminOrderRoutes from "./routes/adminOrders";
 const app = express();
 
 // CORS
-// set FRONTEND_URL in your .env (e.g. http://localhost:5173). Allow credentials if you plan to use cookies.
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://sweet-shop-management-system-aqbt.vercel.app",
+  "https://sweet-shop-management-system-aqbt-1qniasq9r.vercel.app",
+  "https://sweet-shop-management-system-beta.vercel.app",
+];
+
 app.use(
   cors({
-    origin: FRONTEND_URL,
+    origin: function (origin, callback) {
+      // Allow non-browser requests (like Postman, mobile apps)
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        console.log("❌ BLOCKED BY CORS:", origin);
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
     exposedHeaders: ["Authorization"],
   })
 );
+
 
 // body parser
 app.use(express.json());
